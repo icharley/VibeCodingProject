@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Gallery Showcase</title>
+
+    <!-- Load Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configure Tailwind and Custom Colors -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              // Base colors
+              accent: "#3b82f6", // Blue 500
+              "accent-dark": "#2563eb", // Blue 600
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Custom CSS for Theme Variables and Animations -->
+    <style>
+      /* --------------------------------- */
+      /* 1. BASE THEME (DARK MODE DEFAULT) */
+      /* --------------------------------- */
+      body {
+        font-family: "Inter", sans-serif;
+        --color-bg-main: #0f172a; /* Slate 900 */
+        --color-bg-card: #1e293b; /* Slate 800 */
+        --color-text-main: #f8fafc; /* Slate 50 */
+        --color-text-muted: #94a3b8; /* Slate 400 */
+        --color-border: #334155; /* Slate 700 */
+
+        background-color: var(--color-bg-main);
+        color: var(--color-text-main);
+        transition: background-color 0.4s, color 0.4s;
+        min-height: 100vh;
+        padding-bottom: 5rem;
+      }
+
+      /* --------------------------------- */
+      /* 2. LIGHT THEME OVERRIDES */
+      /* --------------------------------- */
+      body.light-theme {
+        --color-bg-main: #f1f5f9; /* Slate 100 */
+        --color-bg-card: #ffffff; /* White */
+        --color-text-main: #0f172a; /* Slate 900 */
+        --color-text-muted: #475569; /* Slate 600 */
+        --color-border: #e2e8f0; /* Slate 200 */
+      }
+
+      /* Utility Classes using CSS Variables */
+      .theme-bg-main {
+        background-color: var(--color-bg-main);
+      }
+      .theme-bg-card {
+        background-color: var(--color-bg-card);
+      }
+      .theme-text-main {
+        color: var(--color-text-main);
+      }
+      .theme-text-muted {
+        color: var(--color-text-muted);
+      }
+      .theme-border {
+        border-color: var(--color-border);
+      }
+
+      /* --------------------------------- */
+      /* 3. CARD HOVER EFFECT */
+      /* --------------------------------- */
+      .product-card {
+        /* Initial state for animation */
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.7s cubic-bezier(0.165, 0.84, 0.44, 1),
+          transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s,
+          background-color 0.4s;
+      }
+
+      .product-card.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      }
+
+      /* Light theme specific shadow for better contrast */
+      .light-theme .product-card:hover {
+        box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Ensure smooth transition for all child elements */
+      .product-card * {
+        transition: all 0.3s ease;
+      }
+    </style>
+  </head>
+  <body class="theme-bg-main">
+    <!-- Header and Theme Toggle -->
+    <header
+      class="sticky top-0 z-10 theme-bg-main border-b theme-border shadow-md transition duration-400"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center"
+      >
+        <h1 class="text-3xl font-extrabold text-accent">Gallery</h1>
+
+        <!-- Theme Toggle Button -->
+        <button
+          id="theme-toggle"
+          class="p-2 rounded-full theme-text-main hover:bg-gray-700 light-theme:hover:bg-gray-200 transition duration-300 transform hover:scale-110"
+          aria-label="Toggle theme"
+        >
+          <!-- Sun Icon (Light) - Initially hidden by default (dark mode) -->
+          <svg
+            id="sun-icon"
+            class="h-6 w-6 hidden"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+            />
+          </svg>
+          <!-- Moon Icon (Dark) - Initially visible by default (dark mode) -->
+          <svg
+            id="moon-icon"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+            />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Product Gallery -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+      <div class="text-center mb-12">
+        <p class="text-lg font-semibold text-accent uppercase tracking-wider">
+          Featured
+        </p>
+        <h2 class="text-5xl font-extrabold theme-text-main sm:text-6xl mt-2">
+          Our Top Products
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Card 1: Product A -->
+        <div
+          class="product-card theme-bg-card p-6 rounded-xl border theme-border shadow-lg hover:shadow-2xl transition duration-500 delay-100 ease-in-out"
+        >
+          <img
+            class="w-full h-48 object-cover rounded-lg mb-4"
+            src="https://placehold.co/400x300/3b82f6/ffffff?text=Product+A"
+            alt="Product Image A"
+            onerror="this.onerror=null; this.src='https://placehold.co/400x300/3b82f6/ffffff?text=Product+A';"
+          />
+
+          <h3 class="text-2xl font-bold theme-text-main mb-2">The Apex Pro</h3>
+          <p class="theme-text-muted mb-4 text-sm">
+            A cutting-edge device designed for maximum performance and
+            efficiency.
+          </p>
+
+          <div class="flex items-center justify-between">
+            <span class="text-3xl font-extrabold text-accent">$499</span>
+            <button
+              class="bg-accent hover:bg-accent-dark text-white font-semibold py-2 px-6 rounded-full shadow-md transition duration-300 transform hover:scale-[1.03]"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Product B -->
+        <div
+          class="product-card theme-bg-card p-6 rounded-xl border theme-border shadow-lg hover:shadow-2xl transition duration-500 delay-200 ease-in-out"
+        >
+          <img
+            class="w-full h-48 object-cover rounded-lg mb-4"
+            src="https://placehold.co/400x300/1e293b/3b82f6?text=Product+B"
+            alt="Product Image B"
+            onerror="this.onerror=null; this.src='https://placehold.co/400x300/1e293b/3b82f6?text=Product+B';"
+          />
+
+          <h3 class="text-2xl font-bold theme-text-main mb-2">Nova Watch SE</h3>
+          <p class="theme-text-muted mb-4 text-sm">
+            Elegant design meets smart technology, perfect for your daily
+            routine.
+          </p>
+
+          <div class="flex items-center justify-between">
+            <span class="text-3xl font-extrabold text-accent">$199</span>
+            <button
+              class="bg-accent hover:bg-accent-dark text-white font-semibold py-2 px-6 rounded-full shadow-md transition duration-300 transform hover:scale-[1.03]"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 3: Product C -->
+        <div
+          class="product-card theme-bg-card p-6 rounded-xl border theme-border shadow-lg hover:shadow-2xl transition duration-500 delay-300 ease-in-out"
+        >
+          <img
+            class="w-full h-48 object-cover rounded-lg mb-4"
+            src="https://placehold.co/400x300/f8fafc/3b82f6?text=Product+C"
+            alt="Product Image C"
+            onerror="this.onerror=null; this.src='https://placehold.co/400x300/f8fafc/3b82f6?text=Product+C';"
+          />
+
+          <h3 class="text-2xl font-bold theme-text-main mb-2">Ergo Keyboard</h3>
+          <p class="theme-text-muted mb-4 text-sm">
+            The ultimate ergonomic keyboard for writers and long-term
+            programmers.
+          </p>
+
+          <div class="flex items-center justify-between">
+            <span class="text-3xl font-extrabold text-accent">$129</span>
+            <button
+              class="bg-accent hover:bg-accent-dark text-white font-semibold py-2 px-6 rounded-full shadow-md transition duration-300 transform hover:scale-[1.03]"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // DOM Elements
+      const body = document.body;
+      const themeToggle = document.getElementById("theme-toggle");
+      const sunIcon = document.getElementById("sun-icon");
+      const moonIcon = document.getElementById("moon-icon");
+      const productCards = document.querySelectorAll(".product-card");
+
+      // --- 1. THEME TOGGLE LOGIC ---
+
+      // Check for saved preference or system preference
+      const savedTheme = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+      ).matches;
+
+      // Apply initial theme
+      if (savedTheme === "light" || (!savedTheme && !prefersDark)) {
+        body.classList.add("light-theme");
+      }
+
+      // Function to update icon visibility
+      function updateThemeIcons(isLight) {
+        sunIcon.classList.toggle("hidden", !isLight);
+        moonIcon.classList.toggle("hidden", isLight);
+      }
+
+      // Apply initial icon state
+      updateThemeIcons(body.classList.contains("light-theme"));
+
+      themeToggle.addEventListener("click", () => {
+        const isLight = body.classList.toggle("light-theme");
+
+        // Update icons and save preference
+        updateThemeIcons(isLight);
+        localStorage.setItem("theme", isLight ? "light" : "dark");
+      });
+
+      // --- 2. FADE-IN ANIMATION (Intersection Observer) ---
+
+      // Options for the observer (when 10% of the element is visible)
+      const observerOptions = {
+        root: null, // relative to the viewport
+        rootMargin: "0px",
+        threshold: 0.1,
+      };
+
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          // If the element is intersecting (visible)
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            // Stop observing once it's visible to save resources
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      // Attach the observer to each product card
+      productCards.forEach((card) => {
+        observer.observe(card);
+      });
+    </script>
+  </body>
+</html>
